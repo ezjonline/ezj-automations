@@ -91,7 +91,7 @@ Do the tools in this order, one message each:
    - Pass when `gh_user` is filled. Save it as `github`.
 2. **🤖 Claude Code.** They are in it already. Ask which plan they are on: Free, Pro or Max. Pro is the minimum, Max is recommended because Pro runs out fast on real builds. If Free, tell them to upgrade at https://claude.com/pricing before their first project. Save `claude_plan`.
 3. **🟩 Node.js.** Needed for the handoff doc checker and Vercel. Pass when `node` is version 18 or higher. If missing: https://nodejs.org (LTS).
-4. **💬 Slack.** Send https://join.slack.com/t/ezjonlinellc/shared_invite/zt-4aquxebqo-CZYrNK8wkPjjPh3tBfrgjQ . They land in #general. Ethan adds them to project channels. Ask for their Slack display name. Save `slack_name`.
+4. **💬 Slack.** Ethan sends the Slack invite to the email on their intake form. Never post a join link anywhere public. They land in #general. Ethan adds them to project channels. Ask for their Slack display name. Save `slack_name`.
 5. **📝 Notion.** Free account at https://www.notion.so/signup . Ethan shares task pages there. Ask them to say done.
 6. **🎥 Loom.** Free account at https://www.loom.com/signup . Every delivery needs a Loom under 5 minutes, and Level 4 uses it. Ask them to say done.
 7. **▲ Vercel.** Free account at https://vercel.com/signup , sign up with GitHub. Then they type `! npx --yes vercel login`. Pass when `vercel_user` is filled after rerunning the checker. Handoff docs publish from here.
