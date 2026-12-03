@@ -1,5 +1,5 @@
 {
-  "name": "IG Research Agent DEMO",
+  "name": "IG Research Agent (template)",
   "nodes": [
     {
       "parameters": {
@@ -8,7 +8,7 @@
           "__rl": true,
           "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
-          "cachedResultName": "IG Research Agent @charliewelham_",
+          "cachedResultName": "IG Research Agent",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
@@ -300,7 +300,7 @@
           "__rl": true,
           "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
-          "cachedResultName": "IG Research Agent @charliewelham_",
+          "cachedResultName": "IG Research Agent",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
@@ -743,7 +743,7 @@
           "__rl": true,
           "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
-          "cachedResultName": "IG Research Agent @charliewelham_",
+          "cachedResultName": "IG Research Agent",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
@@ -1163,7 +1163,7 @@
           "__rl": true,
           "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
-          "cachedResultName": "IG Research Agent @charliewelham_",
+          "cachedResultName": "IG Research Agent",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
@@ -1195,7 +1195,7 @@
           "__rl": true,
           "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
-          "cachedResultName": "IG Research Agent @charliewelham_",
+          "cachedResultName": "IG Research Agent",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
@@ -1264,7 +1264,7 @@
           "__rl": true,
           "value": "YOUR_SLACK_CHANNEL_ID",
           "mode": "list",
-          "cachedResultName": "08-research"
+          "cachedResultName": "research"
         },
         "text": "=🚨 Weekly Instagram Research Report\n\n{{ $json.output }}",
         "otherOptions": {
@@ -1371,7 +1371,7 @@
             {
               "id": "201df8af-94b5-4331-be98-851a476e1a4a",
               "name": "user_profile",
-              "value": "charliewelham_",
+              "value": "YOUR_INSTAGRAM_USERNAME",
               "type": "string"
             }
           ]
@@ -1394,7 +1394,7 @@
             {
               "id": "201df8af-94b5-4331-be98-851a476e1a4a",
               "name": "user_profile",
-              "value": "charliewelham_",
+              "value": "YOUR_INSTAGRAM_USERNAME",
               "type": "string"
             }
           ]
@@ -1571,7 +1571,7 @@
           "__rl": true,
           "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
-          "cachedResultName": "IG Research Agent @charliewelham_",
+          "cachedResultName": "IG Research Agent",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
@@ -1606,7 +1606,7 @@
           "__rl": true,
           "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
-          "cachedResultName": "IG Research Agent @charliewelham_",
+          "cachedResultName": "IG Research Agent",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
