@@ -11,7 +11,7 @@ split into bubbles). Run scripts/build_workflow.py first.
 Commands while chatting: /reset starts a new lead, /quit ends.
 
 Key: ANTHROPIC_API_KEY in the kit's .env file. Use a key with a spend limit. The prompt is
-cached, so a 20 message test on Haiku costs a few cents. Prints the running cost.
+cached, so a 20 message test on Haiku costs well under a cent. Prints the running cost.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 MAX_TURNS = 40
 # USD per million tokens: input, output, cache write, cache read. Rough, for the running total.
-PRICES = {"haiku": (1.0, 5.0, 1.25, 0.10), "sonnet": (3.0, 15.0, 3.75, 0.30), "opus": (5.0, 25.0, 6.25, 0.50)}
+PRICES = {"haiku": (0.10, 0.50, 0.125, 0.01), "sonnet": (3.0, 15.0, 3.75, 0.30), "opus": (5.0, 25.0, 6.25, 0.50)}
 
 
 def load_key() -> str:
