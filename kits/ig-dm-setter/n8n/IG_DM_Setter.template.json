@@ -1,0 +1,620 @@
+{
+  "name": "IG DM Setter",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## IG DM Setter (EZJ Online kit)\n\nInstagram DMs in, Claude replies out, in your voice.\n\n**Flow:** ManyChat Default Reply posts each DM here. n8n answers ManyChat at once, reads the contact, checks the **Gate**, asks Claude, splits the reply into short bubbles, waits like a person, and sends them back through the ManyChat API.\n\n**Silent by default.** It only answers leads your keyword automation armed (`force_on` = true) and skips anyone with `bot_paused` = true.\n\n**Before you activate:**\n1. **Config**: your booking link, and your test account in `test_handles`.\n2. Credentials: **ManyChat API (Authorization header)** on the 4 ManyChat nodes (Header Auth, name `Authorization`, value `Bearer YOUR_MANYCHAT_API_KEY`), **Anthropic** on Claude, **Postgres** on Memory.\n3. The system prompt is filled in by `scripts/build_workflow.py`. Edit `prompts/` and rebuild instead of editing the node.\n\nFull guide: github.com/ezjonline/ezj-automations/tree/main/kits/ig-dm-setter",
+        "height": 560,
+        "width": 440,
+        "color": 4
+      },
+      "id": "86896a8c-787c-5527-8f6b-d7e22b41e535",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ig-dm-setter",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "2f1a879f-9c73-50c3-a3ee-e55cc376a16a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d5a78d7d-4a4b-55d7-9035-fe0864c596ee"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb761087-9965-5df3-a699-c7d71f3ba101",
+              "name": "booking_link",
+              "value": "__BOOKING_LINK__",
+              "type": "string"
+            },
+            {
+              "id": "7ca5b131-dea3-5b47-b265-bd2c7add59a6",
+              "name": "test_handles",
+              "value": "__TEST_HANDLES__",
+              "type": "string"
+            },
+            {
+              "id": "3e3da94d-6851-5cd4-9d4a-e869e531bca7",
+              "name": "first_reply_min_seconds",
+              "value": "__MIN_DELAY__",
+              "type": "number"
+            },
+            {
+              "id": "4d78a250-8094-5b03-8251-5774e14eb7bb",
+              "name": "first_reply_max_seconds",
+              "value": "__MAX_DELAY__",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fbed14e7-5737-5310-a021-0dab9c8a7f7c",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.manychat.com/fb/subscriber/getInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "subscriber_id",
+              "value": "={{ $('Webhook').first().json.body.id }}"
+            }
+          ]
+        }
+      },
+      "id": "0569cc8e-ef07-52e7-8ed6-25f0a708035f",
+      "name": "Get contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "ManyChat API (Authorization header)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gate: decides whether the setter answers this message.\n// Default silent. The setter only answers a lead your ManyChat keyword automation armed\n// (custom field force_on = true), and never a lead you paused (bot_paused = true).\n// While test_handles in Config has a value, it only answers those Instagram handles.\nconst cfg = $('Config').first().json;\nconst hook = ($('Webhook').first().json || {}).body || {};\nconst got = ($input.first() || {}).json || {};\nconst sub = got && got.data && typeof got.data === 'object' && !Array.isArray(got.data) ? got.data : {};\nconst fields = {};\nfor (const f of Array.isArray(sub.custom_fields) ? sub.custom_fields : []) {\n  if (f && f.name) fields[f.name] = f.value;\n}\n// ManyChat sends an empty variable as its literal name (\"{{cuf_123}}\"). Treat that as blank.\nconst clean = (v) => {\n  const s = v === null || v === undefined ? '' : String(v).trim();\n  return /\\{\\{|cuf_/.test(s) ? '' : s;\n};\nconst yes = (v) => v === true || /^(true|1|yes)$/i.test(String(v ?? '').trim());\nconst subscriber_id = clean(hook.id) || clean(sub.id);\nconst ig_username = (clean(hook.ig_username) || clean(sub.ig_username)).replace(/^@/, '').toLowerCase();\nconst first_name = clean(hook.first_name) || clean(sub.first_name);\nlet message = clean(hook.last_input_text) || clean(hook.text);\nconst tests = String(cfg.test_handles || '').split(',')\n  .map((s) => s.trim().replace(/^@/, '').toLowerCase()).filter(Boolean);\n\nlet route = 'reply';\nlet reason = 'armed lead';\nif (!subscriber_id) { route = 'silent'; reason = 'no contact id in the request'; }\nelse if (!sub.id) { route = 'silent'; reason = 'could not read the contact from ManyChat (check the API key)'; }\nelse if (tests.length && !tests.includes(ig_username)) { route = 'silent'; reason = 'test mode, not a test handle'; }\nelse if (yes(fields.bot_paused)) { route = 'silent'; reason = 'paused for this lead'; }\nelse if (!yes(fields.force_on)) { route = 'silent'; reason = 'not armed by a keyword automation'; }\n\nif (route === 'reply' && !message) message = '[they sent a voice note, photo or sticker with no text]';\n\nreturn [{ json: {\n  route, reason, subscriber_id, ig_username, first_name, message,\n  last_magnet_sent: clean(fields.last_magnet_sent),\n  session_key: 'ig_' + subscriber_id,\n  received_at: Date.now(),\n} }];"
+      },
+      "id": "270f54c9-b373-5d4d-a6a8-f8bd57736df2",
+      "name": "Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "38a89c8d-6258-5a2a-804c-5f72612d07fc",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "reply",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "ad991692-8468-596a-ac7c-d851d22a9bae",
+      "name": "Should reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Gate').first().json.message }}",
+        "options": {
+          "systemMessage": "=Lead's first name (may be blank): {{ $('Gate').first().json.first_name }}\nLead's Instagram handle: @{{ $('Gate').first().json.ig_username }}\nFree resource your automation sent them (blank if none): {{ $('Gate').first().json.last_magnet_sent }}\nToday: {{ $now.toFormat('cccc d LLLL yyyy') }}\n\n__SYSTEM_PROMPT__",
+          "maxIterations": 3
+        }
+      },
+      "id": "d3c448bf-6df4-5489-a66f-d5eae27d4bf6",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "__MODEL__"
+        },
+        "options": {
+          "maxTokensToSample": 600
+        }
+      },
+      "id": "33dc65da-c03a-57f8-ae33-6b99fa0b1035",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        200
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "name": "Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Gate').first().json.session_key }}",
+        "tableName": "ig_dm_setter_memory",
+        "contextWindowLength": 30
+      },
+      "id": "dbaca29a-74c2-5c8a-aef4-6496151df945",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1220,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres (chat memory)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Split into bubbles: cleans the AI's reply and cuts it into at most 3 Instagram messages.\n// A link always gets a bubble of its own, so Instagram shows a preview card.\nconst gate = $('Gate').first().json;\nconst raw = $('AI Agent').first().json.output;\nlet text = typeof raw === 'string' ? raw : ((raw && raw.output) || '');\n\n// [[handoff]] is the setter asking for a human. It is never sent to the lead.\nconst handoff = /\\[\\[\\s*handoff\\s*\\]\\]/i.test(text);\n\ntext = text.replace(/\\r/g, '')\n  .replace(/\\[\\[[^\\]]*\\]\\]/g, '')                          // hidden markers\n  .replace(/\\[([^\\]]*)\\]\\((https?:\\/\\/[^)\\s]+)\\)/g, '$2')  // markdown link to a bare URL\n  .replace(/\\*\\*|__|`/g, '')                               // bold, code\n  .replace(/^\\s*(?:[-*•]|\\d+[.)])\\s+/gm, '')               // bullets and numbered lists\n  .replace(/^\\s*#+\\s*/gm, '')                              // headings\n  .replace(/\\s*[—–]+\\s*/g, ', ')                 // long dashes to commas\n  .replace(/\\s+-{1,2}\\s+/g, ', ')                          // spaced hyphens to commas\n  .replace(/,\\s*([.!?])/g, '$1').replace(/,\\s*,/g, ',');\n\n// Every URL on its own line, with no punctuation stuck to it.\ntext = text.replace(/[\"“”']?(https?:\\/\\/[^\\s\"“”'<>]+?)[.,!?)\"“”']*(?=\\s|$)/g, '\\n$1\\n');\n\nconst isUrl = (s) => /^https?:\\/\\/\\S+$/.test(s);\nlet segs = text.split(/\\n+/).map((s) => s.replace(/\\s{2,}/g, ' ').trim()).filter(Boolean)\n  .map((s) => ({ url: isUrl(s), text: s }));\n\n// More than 3: join the shortest pair of neighbouring text bubbles, never into a link.\nwhile (segs.length > 3) {\n  let best = -1, bestLen = Infinity;\n  for (let i = 0; i < segs.length - 1; i++) {\n    if (segs[i].url || segs[i + 1].url) continue;\n    const len = segs[i].text.length + segs[i + 1].text.length;\n    if (len < bestLen) { best = i; bestLen = len; }\n  }\n  if (best < 0) break;\n  const a = segs[best].text, b = segs[best + 1].text;\n  segs.splice(best, 2, { url: false, text: /[.!?,]$/.test(a) ? a + ' ' + b : a + '. ' + b });\n}\n\nreturn [{ json: {\n  subscriber_id: gate.subscriber_id,\n  texts: segs.map((s) => s.text).slice(0, 4),\n  handoff,\n} }];"
+      },
+      "id": "feabafa8-a783-524f-b5cd-92f33f15eb0a",
+      "name": "Split into bubbles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7594a2a9-ca68-54eb-a17d-9d18ebea6877",
+              "leftValue": "={{ $json.texts.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5ffe5f92-4217-57c2-bd56-389f6e295045",
+      "name": "Has reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1660,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pace: replies land like a person typing, not the instant the lead hits send.\n// The first bubble waits a random time between the two Config numbers (minus the time the AI\n// already took), each next bubble 2 to 5 seconds after. Random every time, so there is no pattern.\nconst r = $('Split into bubbles').first().json;\nconst cfg = $('Config').first().json;\nconst gate = $('Gate').first().json;\nconst lo = Number(cfg.first_reply_min_seconds) || 8;\nconst hi = Math.max(lo, Number(cfg.first_reply_max_seconds) || 25);\nconst rand = (a, b) => a + Math.random() * (b - a);\nconst elapsed = Math.max(0, (Date.now() - Number(gate.received_at || Date.now())) / 1000);\nconst texts = (r.texts || []).filter(Boolean);\nreturn texts.map((text, i) => ({ json: {\n  subscriber_id: r.subscriber_id,\n  text,\n  wait: Math.max(1, Math.round(i === 0 ? rand(lo, hi) - elapsed : rand(2, 5))),\n} }));"
+      },
+      "id": "0a90e029-e455-537c-a9c9-f9ac6887bfa5",
+      "name": "Pace",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1880,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5e6439e6-2fea-5448-a84c-614f2464f9e0",
+      "name": "Each bubble",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2100,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $json.wait }}",
+        "unit": "seconds"
+      },
+      "id": "65d67a43-4d0d-554e-a36e-2b544df60ec7",
+      "name": "Wait like a person",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2320,
+        -40
+      ],
+      "webhookId": "9e931379-af58-5325-a50d-815624b2147d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.manychat.com/fb/sending/sendContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: Number($json.subscriber_id) || $json.subscriber_id, data: { version: 'v2', content: { type: 'instagram', messages: [{ type: 'text', text: $json.text }] } } }) }}"
+      },
+      "id": "6ab50628-2abb-5806-8432-9ca47a0dadd2",
+      "name": "Send reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2540,
+        -40
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "ManyChat API (Authorization header)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bfc0d7ab-e1be-5421-b406-dbcdd7e14e7f",
+              "leftValue": "={{ $json.handoff }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f410a542-f46c-5f80-bc35-bc616aa88b37",
+      "name": "Wants a human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1660,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.manychat.com/fb/subscriber/addTagByName",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: Number($('Gate').first().json.subscriber_id) || $('Gate').first().json.subscriber_id, tag_name: 'needs_human' }) }}"
+      },
+      "id": "721b2f11-7d3a-5513-b9f0-080581c4ee1d",
+      "name": "Tag needs_human",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        120
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "ManyChat API (Authorization header)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.manychat.com/fb/subscriber/setCustomFieldByName",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: Number($('Gate').first().json.subscriber_id) || $('Gate').first().json.subscriber_id, field_name: 'bot_paused', field_value: true }) }}"
+      },
+      "id": "7de89f76-9ca5-516f-af66-b0459cf8bb91",
+      "name": "Pause setter for this lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2100,
+        120
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "ManyChat API (Authorization header)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact": {
+      "main": [
+        [
+          {
+            "node": "Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate": {
+      "main": [
+        [
+          {
+            "node": "Should reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should reply?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split into bubbles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split into bubbles": {
+      "main": [
+        [
+          {
+            "node": "Has reply?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wants a human?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has reply?": {
+      "main": [
+        [
+          {
+            "node": "Pace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pace": {
+      "main": [
+        [
+          {
+            "node": "Each bubble",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each bubble": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait like a person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait like a person": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reply": {
+      "main": [
+        [
+          {
+            "node": "Each bubble",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wants a human?": {
+      "main": [
+        [
+          {
+            "node": "Tag needs_human",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag needs_human": {
+      "main": [
+        [
+          {
+            "node": "Pause setter for this lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
