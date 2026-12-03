@@ -14,6 +14,8 @@ Claude: this file is your script for setting up the Instagram DM Setter with the
 
 Start with a two line overview of what you are about to build and the 9 steps, then Step 1.
 
+If they ask what it costs to run: ManyChat Pro about $29 to $39 a month, n8n free if they self host it (plus a small server) or about 24 euros a month on n8n Cloud, Anthropic usually under $5 a month on Haiku, Supabase free. Prices change, so tell them to check each pricing page.
+
 ## What they are building (for your overview)
 
 Someone comments a keyword on their post, ManyChat sends the freebie and arms the lead. From then on every DM that lead sends goes to an n8n workflow, Claude writes a reply in the owner's voice, and n8n sends it back as short bubbles with a human delay. The setter qualifies the lead, asks before it sends the booking link, hands hot or sensitive chats to the owner, and stays silent with anyone who never triggered a keyword.
@@ -26,7 +28,7 @@ Ask about each, one at a time. Explain what it is for in one line. Do not move o
 2. **ManyChat Pro**, connected to that Instagram. Pro is needed for the API and External Request.
 3. In the Instagram app: Settings and activity, Messages and story replies, Message controls, Connected tools, **Allow access to messages ON**.
 4. **n8n**, cloud or self hosted, reachable on a public https address (ManyChat has to reach it). n8n Cloud is the easy path.
-5. **Anthropic API key** (console.anthropic.com) with credits and a monthly spend limit set. A setter on Haiku usually costs a few dollars a month at small volume, but the limit is the safety net.
+5. **Anthropic API key** (console.anthropic.com) with credits and a monthly spend limit set. On Haiku a reply costs a fraction of a cent, so most setters spend well under $5 a month. The limit is the safety net.
 6. **A Postgres database** for the setter's memory, so it remembers each conversation. A free Supabase project works: Project settings, Database, connection string (use the Session pooler details).
 
 ## Step 2. The basics
