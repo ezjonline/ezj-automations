@@ -1,0 +1,5 @@
+.env
+setter.config.json
+prompts/KNOWLEDGE_BASE.md
+prompts/SYSTEM_PROMPT.md
+build/

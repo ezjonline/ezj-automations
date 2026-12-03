@@ -1,0 +1,13 @@
+{
+  "owner_name": "Sam",
+  "assistant_name": "Sam's assistant",
+  "business_name": "Sam Rivera Coaching",
+  "instagram_handle": "samrivera",
+  "call_name": "free strategy call",
+  "booking_link": "https://cal.com/samrivera/strategy?utm_source=instagram&utm_medium=dm",
+  "free_resource_link": "",
+  "test_handles": "sam_test_account",
+  "model": "claude-haiku-5-5",
+  "first_reply_min_seconds": 8,
+  "first_reply_max_seconds": 25
+}

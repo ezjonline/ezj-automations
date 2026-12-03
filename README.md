@@ -36,6 +36,14 @@ Paste this into Claude Code, swapping in the skill name:
 Install the <skill-name> skill from https://github.com/ezjonline/ezj-automations/tree/main/skills/<skill-name> into ~/.claude/skills/<skill-name>, then confirm it is available.
 ```
 
+## Kits
+
+Bigger builds with several files, set up by pasting one prompt into Claude Code.
+
+| Kit | What it does |
+|---|---|
+| [`ig-dm-setter`](kits/ig-dm-setter) | An AI appointment setter for your Instagram DMs: answers in your voice, qualifies, asks before it sends your booking link, hands you the chats that need a human. ManyChat, n8n and Claude. [Guide](https://www.ezjonline.com/resources/dm-setter) |
+
 ## n8n templates
 
 | Template | What it does |
