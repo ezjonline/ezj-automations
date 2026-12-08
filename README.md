@@ -14,6 +14,7 @@ Free Claude Code skills, n8n templates and prompts from [EZJ Online](https://www
 | [`session-handoff`](skills/session-handoff) | Writes a handoff doc so you can clear Claude Code without losing a decision | [Install](https://www.ezjonline.com/resources/session-handoff) |
 | [`session-close`](skills/session-close) | Checks what a Claude Code session actually got done | [Install](https://www.ezjonline.com/resources/session-close) |
 | [`discount-codes`](skills/discount-codes) | Screenshot any checkout, get the discount codes that actually work | [Install](https://www.ezjonline.com/resources/discount-codes) |
+| [`brief`](skills/brief) | Interviews you about the finished result before Claude builds anything | [Install](https://www.ezjonline.com/resources/brief) |
 | [`get-to-the-point`](skills/get-to-the-point) | Makes Claude answer first, in the fewest words | [Install](https://www.ezjonline.com/resources/get-to-the-point) |
 | [`os-audit`](skills/os-audit) | Audits a Claude Code project for stale data, broken routing and bloat | [Install](https://www.ezjonline.com/resources/os-audit) |
 | [`roast`](skills/roast) | Five personas pressure-test your idea, then one verdict: GO, RESHAPE or KILL | [Install](https://www.ezjonline.com/resources/roast) |
