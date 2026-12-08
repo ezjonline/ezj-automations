@@ -16,6 +16,7 @@ Free Claude Code skills, n8n templates and prompts from [EZJ Online](https://www
 | [`discount-codes`](skills/discount-codes) | Screenshot any checkout, get the discount codes that actually work | [Install](https://www.ezjonline.com/resources/discount-codes) |
 | [`brief`](skills/brief) | Interviews you about the finished result before Claude builds anything | [Install](https://www.ezjonline.com/resources/brief) |
 | [`get-to-the-point`](skills/get-to-the-point) | Makes Claude answer first, in the fewest words | [Install](https://www.ezjonline.com/resources/get-to-the-point) |
+| [`maxed-funnel-builder`](skills/maxed-funnel-builder) | Builds a whole Instagram funnel inside Maxed from one description of your offer | [Install](https://www.ezjonline.com/resources/maxed-funnel-skill) |
 | [`os-audit`](skills/os-audit) | Audits a Claude Code project for stale data, broken routing and bloat | [Install](https://www.ezjonline.com/resources/os-audit) |
 | [`roast`](skills/roast) | Five personas pressure-test your idea, then one verdict: GO, RESHAPE or KILL | [Install](https://www.ezjonline.com/resources/roast) |
 | [`ezj-handoff-doc`](skills/ezj-handoff-doc) | One-page handoff docs anyone can understand | [Install](https://www.ezjonline.com/resources/handoff-doc) |
