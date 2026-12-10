@@ -1,0 +1,311 @@
+{
+ "product": "Instagram DM Setter",
+ "brand": {
+  "accent": "#F47C20",
+  "mark": "E",
+  "bubble": "linear-gradient(135deg, #3797F0 0%, #8A3FFC 100%)"
+ },
+ "hook": {
+  "window": "instagram.com/direct",
+  "title": "Your DMs",
+  "counter": "unread",
+  "items": [
+   {
+    "name": "mike.roofs",
+    "text": "what do you charge for this?",
+    "t": "now"
+   },
+   {
+    "name": "sarah.coaching",
+    "text": "SETTER",
+    "t": "2m"
+   },
+   {
+    "name": "dentalbyjen",
+    "text": "can you do this for a clinic?",
+    "t": "14m"
+   },
+   {
+    "name": "jordan.fit",
+    "text": "hey! saw your reel",
+    "t": "1h"
+   },
+   {
+    "name": "cleanpro.atx",
+    "text": "how does it work?",
+    "t": "3h"
+   },
+   {
+    "name": "lena.studio",
+    "text": "is this still available?",
+    "t": "5h"
+   }
+  ],
+  "panel": {
+   "word": "and",
+   "text": "Your next client is in your DMs. {Nobody's} answering."
+  }
+ },
+ "pain": {
+  "window": "instagram.com/direct",
+  "who": "mike.roofs",
+  "messages": [
+   {
+    "text": "hey! just saw your reel",
+    "word": "they"
+   },
+   {
+    "text": "what do you do exactly?",
+    "word": "what"
+   }
+  ],
+  "status": {
+   "word": "wait",
+   "text": "Seen"
+  },
+  "waits": [
+   {
+    "word": "2",
+    "label": "seen 2h ago"
+   },
+   {
+    "word": "6",
+    "label": "seen 6h ago"
+   },
+   {
+    "word": "morning,",
+    "label": "seen 11h ago"
+   }
+  ],
+  "panel": {
+   "word": "booked",
+   "text": "They booked with {someone else.}"
+  }
+ },
+ "stat": {
+  "title": "Every lead you answered late",
+  "sub": "Lead Response Management Study",
+  "list": [
+   [
+    "mike.roofs",
+    "replied 2h 14m later"
+   ],
+   [
+    "sarah.coaching",
+    "replied 41m later"
+   ],
+   [
+    "dentalbyjen",
+    "never replied"
+   ],
+   [
+    "jordan.fit",
+    "replied 6h 02m later"
+   ],
+   [
+    "cleanpro.atx",
+    "replied 33m later"
+   ],
+   [
+    "lena.studio",
+    "replied next day"
+   ],
+   [
+    "the.kitchen.co",
+    "replied 1h 50m later"
+   ],
+   [
+    "austin.hvac",
+    "never replied"
+   ],
+   [
+    "glowbyamy",
+    "replied 3h 12m later"
+   ],
+   [
+    "coachdre",
+    "replied 58m later"
+   ],
+   [
+    "peakroofing",
+    "replied 9h later"
+   ],
+   [
+    "studio.nine",
+    "never replied"
+   ]
+  ],
+  "word": "21",
+  "value": "21x",
+  "label": "less likely to qualify",
+  "label2": "when you reply in 30 minutes, not 5.",
+  "source": "Source: Lead Response Management Study, InsideSales with MIT's Dr. Oldroyd",
+  "file": "leads/late-replies.log"
+ },
+ "oldway": {
+  "path": "your-setter",
+  "file": "timesheet.md",
+  "chip": "paid on commission",
+  "rows": [
+   {
+    "word": "hire",
+    "label": "OFFER",
+    "text": "Never really learned it."
+   },
+   {
+    "word": "sleeps",
+    "label": "3 AM",
+    "text": "Asleep."
+   },
+   {
+    "word": "hours",
+    "label": "SAT",
+    "text": "Weekend off."
+   },
+   {
+    "word": "day,",
+    "label": "TUE",
+    "text": "Out sick."
+   },
+   {
+    "word": "nothing",
+    "label": "VOICE",
+    "text": "Sounds nothing like you."
+   }
+  ]
+ },
+ "solution": {
+  "title": "your AI setter",
+  "avatar": "robot",
+  "chips": [
+   {
+    "word": "offer,",
+    "label": "Your offer"
+   },
+   {
+    "word": "voice,",
+    "label": "Your voice"
+   },
+   {
+    "word": "ICP,",
+    "label": "Your ICP"
+   },
+   {
+    "word": "prices,",
+    "label": "Your prices"
+   }
+  ],
+  "composer": {
+   "word": "replies",
+   "to": "@mike.roofs",
+   "meta": "Setter · Sun 3:07 AM",
+   "placeholder": "Message @mike.roofs...",
+   "text": "100%. how are you getting most of your jobs right now, referrals or ads?",
+   "sent": "sent in 4s"
+  },
+  "panel": {
+   "word": "even",
+   "text": "Your offer. {Your voice.}",
+   "chip": "3:07 AM · Sunday"
+  }
+ },
+ "how": {
+  "intro": "Here's {how it works.}",
+  "steps": [
+   {
+    "word": "comments",
+    "line": "Someone DMs your {keyword.}",
+    "node": "Keyword",
+    "show": {
+     "type": "message",
+     "meta": "New message · @mike.roofs",
+     "from": "them",
+     "text": "SETTER"
+    }
+   },
+   {
+    "word": "answers",
+    "line": "It {answers} and asks a few of its own.",
+    "node": "Answers",
+    "show": {
+     "type": "chat",
+     "messages": [
+      [
+       "them",
+       "would it work for a roofing company?"
+      ],
+      [
+       "you",
+       "100%. how are you getting most of your jobs, referrals or ads?"
+      ]
+     ]
+    }
+   },
+   {
+    "word": "qualifies",
+    "line": "It finds out {if they're a fit.}",
+    "node": "Qualifies",
+    "show": {
+     "type": "chat",
+     "messages": [
+      [
+       "them",
+       "mostly referrals but it's slowing down"
+      ],
+      [
+       "you",
+       "got it. that's exactly what this fixes"
+      ]
+     ]
+    }
+   },
+   {
+    "word": "ready,",
+    "line": "Ready? It sends {your booking link.}",
+    "node": "Books",
+    "show": {
+     "type": "card",
+     "icon": "CalendarCheck",
+     "title": "Book a call",
+     "sub": "30 min · pick a time"
+    }
+   },
+   {
+    "word": "person,",
+    "line": "Wants a human? {You get pinged.}",
+    "node": "Pings you",
+    "show": {
+     "type": "ping",
+     "icon": "BellRing",
+     "title": "Hot lead",
+     "text": "mike.roofs wants to talk to you"
+    }
+   }
+  ]
+ },
+ "proof": {
+  "label": "Running on my own Instagram since February",
+  "icon": "Instagram",
+  "stats": [
+   {
+    "word": "almost",
+    "value": "1,394",
+    "label": "leads handled"
+   },
+   {
+    "word": "landing",
+    "value": "15",
+    "label": "calls booked from its link"
+   }
+  ]
+ },
+ "cta": {
+  "name": "Instagram DM Setter",
+  "by": "by EZJ Online",
+  "lineWord": "we'll",
+  "line": "Live in 7 days or less. No commission. No contract.",
+  "buttonWord": "book",
+  "button": "Book a call",
+  "url": "ezjonline.com/products/ig-dm-setter"
+ }
+}
