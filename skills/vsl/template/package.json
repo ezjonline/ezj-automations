@@ -1,0 +1,22 @@
+{
+  "name": "vsl",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A product VSL as code: one JSON of copy, one voiceover take per scene, rendered by Remotion.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Vsl out/vsl.mp4 --props=props/vsl.json --image-format=png --crf=14 --x264-preset=slow"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.499",
+    "@remotion/google-fonts": "4.0.499",
+    "lucide-react": "^0.469.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "remotion": "4.0.499"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}
